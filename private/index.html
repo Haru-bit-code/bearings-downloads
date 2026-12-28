@@ -17,9 +17,13 @@ button:hover{border-color:#9de3cd;background:#22413f}button:focus-visible{outlin
 #options button{justify-content:flex-start;text-align:left;padding:15px;line-height:1.3}#options button:after{content:"";border:1.5px solid #95aaa7;border-radius:100%;width:14px;height:14px;margin-left:auto;flex:none}
 #options button[aria-pressed=true]{background:#204840;border-color:#92e0c6}#options button[aria-pressed=true]:after{background:#99e6cc;box-shadow:inset 0 0 0 3px #204840;border-color:#99e6cc}
 small{color:#b8cfcb;display:block;font-size:13px;margin-top:4px;font-weight:520}svg{flex:none}#hint{margin:16px 0 20px;font-size:15px}
-.buttons{flex-wrap:wrap}#download{background:#ffca89;color:#291908;border-color:#ffca89;box-shadow:0 4px 18px #ffb56017}#download:hover{background:#ffdbab}#connect{color:#a3ebd5}footer{font-size:14px;padding:0 8px}#status{color:#a8ecd6;font-size:15px;margin:16px 0 0}#status:empty{display:none}#status.error{color:#ffb4a4}progress{width:100%;margin-top:18px;accent-color:#99e6cc} [hidden]{display:none!important}
+.buttons{flex-wrap:wrap}#ask,#download{background:#ffca89;color:#291908;border-color:#ffca89;box-shadow:0 4px 18px #ffb56017}#ask:hover,#download:hover{background:#ffdbab}#connect{color:#a3ebd5}footer{font-size:14px;padding:0 8px}#status{color:#a8ecd6;font-size:15px;margin:16px 0 0}#status:empty{display:none}#status.error{color:#ffb4a4}progress{width:100%;margin-top:18px;accent-color:#99e6cc} [hidden]{display:none!important}
 @media(max-width:650px){#options{grid-template-columns:1fr}#ridge{height:112px;width:45%;opacity:.76;mask-image:linear-gradient(to right,transparent 12%,#000 72%)}#info{max-width:100%;margin-top:36px}h1{font-size:clamp(29px,8.6vw,38px);max-width:76%;text-shadow:0 2px 8px #0c2022}.buttons button{width:100%}section{margin-top:15px}header span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#reference{color:#ffce93;font:650 17px ui-monospace,monospace;font-variant-numeric:slashed-zero;letter-spacing:.08em}
+#approval{border-top:1px solid #395253;margin-top:22px;padding-top:18px}
+#approval strong{display:block;color:#adedd9}
+#approval p{margin:6px 0 14px}#approval button{display:inline-flex;margin:4px 8px 4px 0}
 </style></head>
 <body><main>
 <header><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#28554b"/><path d="M30 9 23.5 23.5 10 31 16.5 16.5Z" fill="#ff8150"/><path d="M10 31 16.5 16.5 23.5 23.5Z" fill="#fff6dd"/><circle cx="20" cy="20" r="2.5" fill="#103e35"/></svg>Bearings<span>Private edition</span></header>
@@ -36,13 +40,15 @@ small{color:#b8cfcb;display:block;font-size:13px;margin-top:4px;font-weight:520}
 <div id="picker" hidden>
 <h2>Choose your device</h2>
 <div id="options" role="group" aria-label="Available installers"></div>
-<p id="hint"></p>
-<div class="buttons"><button id="download">Download</button><button id="connect">Connect this device ↗</button></div>
+<div id="approval"><div role="status"><strong id="decision"></strong><span id="reference"></span><p id="guidance"></p></div>
+<button id="ask" hidden>Request access</button><button id="check" hidden>Check status</button></div>
+<p id="hint" hidden></p>
+<div class="buttons" hidden><button id="download">Download</button><button id="connect">Connect this device ↗</button></div>
 <progress hidden aria-label="Downloading installer"></progress>
 </div>
 <p role="status" id="status"></p><a hidden id="retry" style="color:#a3ebd5">Open Bearings again ↗</a>
 </section>
-<footer>Keep this link private. Anyone with the link can use the invitation until it expires.</footer>
+<footer>Keep your invitation private. Your admin approves one device at a time.</footer>
 </main>
 <script>
 "use strict";
@@ -58,7 +64,53 @@ const choices={
  android:["Android","Phone or tablet","apk","Open the APK and follow the Android installation prompts."]
 };
 const paths={android:"M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM11 18h2",windows:"M3 5l18-3v20L3 19ZM3 12h18M11 4v16",mac:"M4 17V5h16v12ZM2 20h20"};
-let selected;
+let selected,storagePrefix,sequence=0,timer,stage,working=false;
+const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,"0")).join("");
+function approval(state,reference){
+ stage=state;
+ const content={
+   new:["Request approval","Your admin will see the invitation name, selected platform and request time."],
+   pending:["Waiting for your admin","Confirm this reference with your admin through a trusted conversation. Keep this page open or reopen the original link in this browser."],
+   approved:["Device approved","Download and finish connecting one device in this browser before the approval expires."],
+   connected:["Device connected","Private updates are enabled. A new device needs its own approval."],
+   rejected:["Request declined","This device cannot download or connect. Contact your admin if you think this is a mistake."],
+   expired:["Request expired","Request access again if you still need to connect."],
+   limit:["Request limit reached","Contact your admin before trying again."],
+   loading:["Checking access…",""],
+   offline:["Status unavailable","Check your connection and try again."]
+ };
+ const [title,description]=content[state]||content.offline;
+ el("decision").textContent=title;
+ el("reference").textContent=reference?"#"+reference:"";
+ el("guidance").textContent=description;
+ el("ask").hidden=!["new","expired","connected"].includes(state);
+ el("ask").textContent=state==="connected"?"Request another connection":"Request access";
+ el("check").hidden=!["pending","offline"].includes(state);
+ el("hint").hidden=document.querySelector(".buttons").hidden=state!=="approved";
+ if(state!=="approved")el("retry").hidden=true;
+}
+async function sync(op="status"){
+ clearTimeout(timer);
+ const current=++sequence;
+ if(op==="request"){
+   if(stage==="expired"||stage==="connected")selected.browser=randomKey();
+   try{localStorage.setItem(storagePrefix+selected.platform,selected.browser)}catch{}
+   approval("loading");
+ }
+ try{
+   const data=await request(op,selected);
+   if(current!==sequence)return;
+   if(stage!==data.state)approval(data.state,data.reference);
+ }catch(e){
+   if(current!==sequence)return;
+   if(e.message==="expired")return unavailable(e);
+   approval("offline");
+ }
+ if(["pending","offline","approved"].includes(stage))timer=setTimeout(()=>{if(!document.hidden&&!working)sync()},15000);
+}
+document.addEventListener("visibilitychange",()=>{if(selected&&!document.hidden&&!working&&stage!=="loading")sync()});
+el("check").onclick=()=>sync();
+el("ask").onclick=()=>sync("request");
 function say(message,error=false){el("status").classList.toggle("error",error);el("status").textContent=message}
 async function request(op,params={}){
  const res=await fetch(base+"/functions/v1/bearings-private-updates",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",redirect:"error",body:JSON.stringify({secret,op,params}),signal:AbortSignal.timeout(30000)});
@@ -67,7 +119,11 @@ async function request(op,params={}){
 }
 function choose(file){
  el("retry").hidden=true;
- selected=file;
+ selected={...file};
+ try{selected.browser=localStorage.getItem(storagePrefix+file.platform)}catch{}
+ if(!/^[a-f0-9]{64}$/.test(selected.browser))selected.browser=randomKey();
+ approval("loading");
+ void sync();
  for(const btn of el("options").children)btn.setAttribute("aria-pressed",String(btn.dataset.platform===file.platform));
  el("hint").textContent=choices[file.platform][3]+" Then return here and choose “Connect this device” to enable updates.";
  el("download").textContent="Download · "+Math.ceil(file.size/1000000)+" MB";
@@ -75,15 +131,16 @@ function choose(file){
 }
 function unavailable(e){
  el("retry").hidden=true;
- if(e.message==="expired"){el("picker").hidden=true;el("info").textContent="This invitation has expired or was replaced. Ask your admin for a new link.";say("")}
+ if(e.message==="expired"){el("picker").hidden=true;el("info").textContent="This link or approval is no longer valid. Reopen your invitation or contact your admin.";say("")}
  else say("Couldn’t complete the request. Check your connection and reopen your original link to retry.",true);
 }
 async function start(){
  if(!/^BL-[\w-]{32}$/.test(secret)){el("info").textContent="Open the full invitation your admin shared with you to see your available downloads.";return}
+ storagePrefix="bearings-device-"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret))),n=>n.toString(16).padStart(2,"0")).join("")+"-";
  const data=await request("catalog");
  const files=data.files.filter(f=>Object.hasOwn(choices,f.platform));
  if(!files.length){el("info").textContent="No downloads are assigned to this invitation. Ask your admin to publish a release.";return}
- el("info").textContent="Install the app, then return here to connect. No sign-in or code needed.";
+ el("info").textContent="Choose a device and request approval before downloading. No sign-in required.";
  for(const [platform,[title,sub]] of Object.entries(choices)){
   const file=files.find(f=>f.platform===platform);
   if(!file)continue;
@@ -98,7 +155,7 @@ async function start(){
  choose(files.find(f=>f.platform===preferred)||files[0]);
  el("picker").hidden=false;
 }
-function busy(value){for(const btn of document.querySelectorAll("button"))btn.disabled=value}
+function busy(value){working=value;if(value){clearTimeout(timer);sequence++}else if(!el("picker").hidden)void sync();for(const btn of document.querySelectorAll("button"))btn.disabled=value}
 el("download").onclick=async()=>{
  busy(true);say("Preparing your download…");
  try{
