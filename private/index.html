@@ -7,23 +7,44 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://wzxvjmiezdfspwkmicuq.supabase.co; base-uri 'none'; form-action 'none'; img-src data:">
 <title>Get Bearings · Private edition</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#f9f3e3;background:radial-gradient(ellipse at 62% 0,#214649,transparent 64%),#091819;font:500 16px/1.52 system-ui,sans-serif;min-height:100svh}main{max-width:840px;width:92%;margin:auto;padding:clamp(16px,5vw,58px) 0}
-header,button,footer,.buttons{display:flex;align-items:center;gap:12px}header{font-size:21px;font-weight:680}header span{margin-left:auto;color:#a2e4cf;font-size:13px;border:1px solid #45766c;padding:5px 13px;border-radius:24px}
-section{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 16px;background:linear-gradient(140deg,#193237,#112428);border:1px solid #325457;border-radius:24px;box-shadow:0 24px 56px #00111244;padding:clamp(20px,4vw,38px)}
-#ridge{position:absolute;z-index:-1;right:0;top:0;width:57%;height:184px;mask-image:linear-gradient(to right,transparent,#000 48%)}
-h1{font:500 clamp(38px,6vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:16px 0 10px}h2{font-size:18px;margin:24px 0 14px}p,footer{color:#b8cfcb;margin:8px 0}#info{max-width:54%;min-height:48px}#options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-button{border-radius:13px;background:#102225;border:1px solid #3b585c;font:inherit;font-weight:620;color:inherit;cursor:pointer;min-height:48px;justify-content:center;padding:11px 20px;transition:background .15s,border-color .15s}
-button:hover{border-color:#9de3cd;background:#22413f}button:focus-visible{outline:3px solid #ffbd77;outline-offset:3px}button:disabled{opacity:.6;cursor:wait}
-#options button{justify-content:flex-start;text-align:left;padding:15px;line-height:1.3}#options button:after{content:"";border:1.5px solid #95aaa7;border-radius:100%;width:14px;height:14px;margin-left:auto;flex:none}
-#options button[aria-pressed=true]{background:#204840;border-color:#92e0c6}#options button[aria-pressed=true]:after{background:#99e6cc;box-shadow:inset 0 0 0 3px #204840;border-color:#99e6cc}
-small{color:#b8cfcb;display:block;font-size:13px;margin-top:4px;font-weight:520}svg{flex:none}#hint{margin:16px 0 20px;font-size:15px}
-.buttons{flex-wrap:wrap}#ask,#download{background:#ffca89;color:#291908;border-color:#ffca89;box-shadow:0 4px 18px #ffb56017}#ask:hover,#download:hover{background:#ffdbab}#connect{color:#a3ebd5}footer{font-size:14px;padding:0 8px}#status{color:#a8ecd6;font-size:15px;margin:16px 0 0}#status:empty{display:none}#status.error{color:#ffb4a4}progress{width:100%;margin-top:18px;accent-color:#99e6cc} [hidden]{display:none!important}
-@media(max-width:650px){#options{grid-template-columns:1fr}#ridge{height:112px;width:45%;opacity:.76;mask-image:linear-gradient(to right,transparent 12%,#000 72%)}#info{max-width:100%;margin-top:36px}h1{font-size:clamp(29px,8.6vw,38px);max-width:76%;text-shadow:0 2px 8px #0c2022}.buttons button{width:100%}section{margin-top:15px}header span{font-size:12px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
-#reference{color:#ffce93;font:650 17px ui-monospace,monospace;font-variant-numeric:slashed-zero;letter-spacing:.08em}
-#approval{border-top:1px solid #395253;margin-top:22px;padding-top:18px}
-#approval strong{display:block;color:#adedd9}
-#approval p{margin:6px 0 14px}#approval button{display:inline-flex;margin:4px 8px 4px 0}
+*{box-sizing:border-box}
+[hidden],:empty#status{display:none!important}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 60% 0,#214649,transparent 65%),#091819;color:#f9f3e3;font:500 16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,640px);margin:auto;padding:clamp(20px,7vh,74px) 0}
+header,.device,.buttons,.proof{display:flex;align-items:center;gap:12px}
+header{font-size:21px;font-weight:680}
+header span{margin-left:auto;color:#a2e4cf;font-size:13px;border:1px solid #45766c;padding:5px 13px;border-radius:24px}
+section{position:relative;isolation:isolate;overflow:hidden;margin:22px 0 16px;background:linear-gradient(140deg,#193237,#112428);border:1px solid #325457;border-radius:24px;box-shadow:0 24px 56px #00111244;padding:clamp(20px,5vw,36px)}
+#ridge{position:absolute;z-index:-1;right:0;top:0;width:56%;height:136px;mask-image:linear-gradient(to right,transparent,#000 64%)}
+h1{font:500 clamp(32px,6vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:10px 0 34px}
+h2{font-size:21px;line-height:1.3;margin:0;color:#a2e4cf}
+p,footer{color:#c2d6d2;margin:8px 0}
+#info{max-width:64%}
+button,select,a{font:inherit;border-radius:12px;font-weight:640;min-height:46px;cursor:pointer;color:inherit;border:1px solid #49666a;background:#102225;padding:10px 16px;transition:background .15s,border-color .15s}
+button:hover,select:hover{border-color:#9de3cd;background:#22413f}
+:focus-visible{outline:3px solid #ffbd77;outline-offset:3px}
+button:disabled,select:disabled{opacity:.65;cursor:wait}
+.device{min-height:54px;padding:12px 0;border-block:1px solid #395253;margin-bottom:24px;color:#c2d6d2}
+.device svg{color:#a2e4cf;flex:none}
+.device strong{font-weight:630;color:#f9f3e3}
+.device span{font-size:14px;margin-left:auto;white-space:nowrap}
+.device select{min-width:0;max-width:100%;padding:8px;font-size:15px}
+.buttons{flex-wrap:wrap;margin-top:22px}
+.primary{background:#ffca89;color:#291908;border-color:#ffca89;box-shadow:0 4px 18px #ffb56017;text-decoration:none}
+.primary:hover{background:#ffdbab}
+.secondary,#install,#another{border-color:transparent;background:transparent;color:#a2e4cf;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.proof{justify-content:space-between;margin:18px 0 10px;padding:12px 16px;background:#102225;border:1px solid #49666a;border-radius:14px;flex-wrap:wrap}
+#reference{color:#ffce93;font:650 clamp(19px,4vw,25px) ui-monospace,monospace;font-variant-numeric:slashed-zero;letter-spacing:.075em;user-select:all}
+#copy{font-size:14px}
+footer,#status{font-size:14px}footer{padding:0 6px}#status{color:#a2e4cf;margin:18px 0 0}#status.error{color:#ffb4a4}
+progress{width:100%;margin-top:18px;accent-color:#99e6cc}
+@media(max-width:540px){
+ header span{padding:4px 9px;font-size:12px}#ridge{height:98px;width:47%}h1{max-width:65%;font-size:30px;margin:0 0 24px}
+ .buttons>*{width:100%;text-align:center}.buttons{gap:6px}.device{flex-wrap:wrap;gap:8px;font-size:15px}
+ .device select{flex:1;min-width:150px}.device:has(select:not([hidden])) span{display:none}
+ .proof{padding:10px;gap:6px}#copy{padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
 </style></head>
 <body><main>
 <header><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#28554b"/><path d="M30 9 23.5 23.5 10 31 16.5 16.5Z" fill="#ff8150"/><path d="M10 31 16.5 16.5 23.5 23.5Z" fill="#fff6dd"/><circle cx="20" cy="20" r="2.5" fill="#103e35"/></svg>Bearings<span>Private edition</span></header>
@@ -35,20 +56,30 @@ small{color:#b8cfcb;display:block;font-size:13px;margin-top:4px;font-weight:520}
 <path fill="#cce7db" d="M166 77 218 27 270 90 240 68 223 57 216 38 202 66 207 47 192 68 193 58ZM359 75 398 31 436 64 404 49 394 39 381 66 384 51Z"/>
 <path fill="#24504e" d="M0 157 88 97 160 133 206 108 286 153 359 106 383 117 465 77V190H0Z"/><path fill="#112c2f" d="M0 133 114 112 189 143 239 149 258 157 376 154 423 126 468 103V200H0Z"/>
 <path fill="#74a7a0" d="M203 148H412L335 155H382L272 172 210 156 276 154Z"/><path fill="#ffdc97" d="M278 150H328L305 153 316 154 286 162 300 156 288 154 306 151Z"/></g></svg>
-<h1>Get Bearings</h1>
-<p id="info">Checking your personal invitation…</p>
+<h1>Private updates</h1>
+<p id="info" role="status">Checking your invitation…</p>
 <div id="picker" hidden>
-<h2>Choose your device</h2>
-<div id="options" role="group" aria-label="Available installers"></div>
-<div id="approval"><div role="status"><strong id="decision"></strong><span id="reference"></span><p id="guidance"></p></div>
-<button id="ask" hidden>Request access</button><button id="check" hidden>Check status</button></div>
-<p id="hint" hidden></p>
-<div class="buttons" hidden><button id="download">Download</button><button id="connect">Connect this device ↗</button></div>
+<div class="device">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path id="icon"/></svg>
+<strong id="device"></strong>
+<select id="options" aria-label="Choose a device" hidden></select><span id="version"></span>
+</div>
+<div role="status" aria-atomic="true"><h2 id="decision"></h2><p id="guidance"></p></div>
+<div class="proof" hidden><code id="reference"></code><button id="copy">Copy</button></div>
+<div class="buttons">
+<button id="ask" class="primary" hidden>Connect this device</button>
+<button id="install" hidden>Get the app</button>
+<button id="connect" class="primary" hidden>Open Bearings ↗</button>
+<a id="retry" class="primary" hidden>Open Bearings ↗</a>
+<button id="download" class="secondary" hidden>Download</button>
+<button id="check" hidden>Try again</button>
+<button id="another" hidden>Connect another device</button>
+</div>
 <progress hidden aria-label="Downloading installer"></progress>
 </div>
-<p role="status" id="status"></p><a hidden id="retry" style="color:#a3ebd5">Open Bearings again ↗</a>
+<p role="status" id="status"></p>
 </section>
-<footer>Keep your invitation private. Your admin approves one device at a time.</footer>
+<footer>Keep this link private. Each new device needs your admin’s approval.</footer>
 </main>
 <script>
 "use strict";
@@ -66,29 +97,55 @@ const choices={
 const paths={android:"M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM11 18h2",windows:"M3 5l18-3v20L3 19ZM3 12h18M11 4v16",mac:"M4 17V5h16v12ZM2 20h20"};
 let selected,storagePrefix,sequence=0,timer,stage,working=false;
 const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,"0")).join("");
+let intent="",autoOpen=false,pollStart=0,retryTimer;
+const proof=document.querySelector(".proof");
+function clearTicket(){
+ clearTimeout(retryTimer);
+ el("retry").hidden=true;
+ el("retry").removeAttribute("href");
+}
+function showNextAction(){
+ const install=intent==="install";
+ const connect=el("connect"),download=el("download");
+ connect.className=install?"secondary":"primary";
+ download.className=install?"primary":"secondary";
+ if(install)connect.before(download);
+ else el("retry").after(download);
+}
 function approval(state,reference){
  stage=state;
+ const first=state==="new"||state==="expired", approved=state==="approved";
  const content={
-   new:["Request approval","Your admin will see the invitation name, selected platform and request time."],
-   pending:["Waiting for your admin","Confirm this reference with your admin through a trusted conversation. Keep this page open or reopen the original link in this browser."],
-   approved:["Device approved","Download and finish connecting one device in this browser before the approval expires."],
-   connected:["Device connected","Private updates are enabled. A new device needs its own approval."],
-   rejected:["Request declined","This device cannot download or connect. Contact your admin if you think this is a mistake."],
-   expired:["Request expired","Request access again if you still need to connect."],
+   new:["Connect "+choices[selected.platform][0],"Already installed? Connect this device and we’ll try to open Bearings after approval. No code to enter."],
+   pending:["Waiting for approval","Share this reference with your admin to confirm it’s you. Keep this page open. It updates automatically."],
+   approved:["Device approved",intent==="install"?"Download Bearings. "+choices[selected.platform][3]+" Then return here to connect.":"Open Bearings and confirm once to enable future updates. No code needed."],
+   connected:["You’re connected","Private updates are enabled. You can close this page."],
+   rejected:["Request declined","Contact your admin if you think this was a mistake."],
+   expired:["Approval expired","Request approval again to connect this device."],
    limit:["Request limit reached","Contact your admin before trying again."],
    loading:["Checking access…",""],
-   offline:["Status unavailable","Check your connection and try again."]
+   offline:["Couldn’t reach Bearings","Check your internet connection. We’ll retry automatically."]
  };
  const [title,description]=content[state]||content.offline;
  el("decision").textContent=title;
- el("reference").textContent=reference?"#"+reference:"";
  el("guidance").textContent=description;
- el("ask").hidden=!["new","expired","connected"].includes(state);
- el("ask").textContent=state==="connected"?"Request another connection":"Request access";
- el("check").hidden=!["pending","offline"].includes(state);
- el("hint").hidden=document.querySelector(".buttons").hidden=state!=="approved";
- if(state!=="approved")el("retry").hidden=true;
+ proof.hidden=state!=="pending"||!reference;
+ el("reference").textContent=proof.hidden?"":"#"+reference;
+ el("copy").textContent="Copy";
+ el("ask").hidden=el("install").hidden=!first;
+ el("another").hidden=state!=="connected";
+ el("check").hidden=state!=="offline";
+ el("download").hidden=!approved;
+ if(approved)showNextAction();
+ el("connect").hidden=!approved||!el("retry").hidden;
+ if(!approved){clearTicket();say("")}
+ if(["connected","rejected","expired","limit"].includes(state))autoOpen=false;
 }
+el("copy").onclick=async()=>{
+ const text=el("reference").textContent.slice(1);
+ try{await navigator.clipboard.writeText(text);el("copy").textContent="Copied"}
+ catch{say("Select the reference and copy it to share with your admin.",true)}
+};
 async function sync(op="status"){
  clearTimeout(timer);
  const current=++sequence;
@@ -96,21 +153,36 @@ async function sync(op="status"){
    if(stage==="expired"||stage==="connected")selected.browser=randomKey();
    try{localStorage.setItem(storagePrefix+selected.platform,selected.browser)}catch{}
    approval("loading");
+   pollStart=Date.now();
  }
  try{
    const data=await request(op,selected);
    if(current!==sequence)return;
    if(stage!==data.state)approval(data.state,data.reference);
+   if(stage==="approved"&&autoOpen&&!document.hidden){
+     autoOpen=false;
+     return openApp();
+   }
  }catch(e){
    if(current!==sequence)return;
    if(e.message==="expired")return unavailable(e);
    approval("offline");
  }
- if(["pending","offline","approved"].includes(stage))timer=setTimeout(()=>{if(!document.hidden&&!working)sync()},15000);
+ if(["pending","offline","approved"].includes(stage)){
+   const delay=Date.now()-pollStart<120000&&stage!=="offline"?5000:15000;
+   timer=setTimeout(()=>{if(!document.hidden&&!working)sync()},delay);
+ }
 }
 document.addEventListener("visibilitychange",()=>{if(selected&&!document.hidden&&!working&&stage!=="loading")sync()});
+function begin(mode){
+ intent=mode;
+ autoOpen=mode==="connect";
+ void sync("request");
+}
 el("check").onclick=()=>sync();
-el("ask").onclick=()=>sync("request");
+el("ask").onclick=()=>begin("connect");
+el("install").onclick=()=>begin("install");
+el("another").onclick=()=>begin("connect");
 function say(message,error=false){el("status").classList.toggle("error",error);el("status").textContent=message}
 async function request(op,params={}){
  const res=await fetch(base+"/functions/v1/bearings-private-updates",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",redirect:"error",body:JSON.stringify({secret,op,params}),signal:AbortSignal.timeout(30000)});
@@ -118,20 +190,25 @@ async function request(op,params={}){
  return res.json();
 }
 function choose(file){
- el("retry").hidden=true;
+ autoOpen=false;
+ intent="";
+ pollStart=Date.now();
  selected={...file};
  try{selected.browser=localStorage.getItem(storagePrefix+file.platform)}catch{}
  if(!/^[a-f0-9]{64}$/.test(selected.browser))selected.browser=randomKey();
+ const [name,detail]=choices[file.platform];
+ el("icon").setAttribute("d",paths[file.platform.split("-")[0]]);
+ el("device").textContent=name+" · "+detail;
+ el("version").textContent="v"+file.version;
+ el("options").value=file.platform;
+ el("download").textContent="Download · "+Math.ceil(file.size/1000000)+" MB";
  approval("loading");
  void sync();
- for(const btn of el("options").children)btn.setAttribute("aria-pressed",String(btn.dataset.platform===file.platform));
- el("hint").textContent=choices[file.platform][3]+" Then return here and choose “Connect this device” to enable updates.";
- el("download").textContent="Download · "+Math.ceil(file.size/1000000)+" MB";
- say("");
 }
 function unavailable(e){
- el("retry").hidden=true;
- if(e.message==="expired"){el("picker").hidden=true;el("info").textContent="This link or approval is no longer valid. Reopen your invitation or contact your admin.";say("")}
+ clearTicket();
+ if(stage==="approved")el("connect").hidden=false;
+ if(e.message==="expired"){el("picker").hidden=true;el("info").hidden=false;el("info").textContent="This link or approval is no longer valid. Reopen your invitation or contact your admin.";say("")}
  else say("Couldn’t complete the request. Check your connection and reopen your original link to retry.",true);
 }
 async function start(){
@@ -140,23 +217,27 @@ async function start(){
  const data=await request("catalog");
  const files=data.files.filter(f=>Object.hasOwn(choices,f.platform));
  if(!files.length){el("info").textContent="No downloads are assigned to this invitation. Ask your admin to publish a release.";return}
- el("info").textContent="Choose a device and request approval before downloading. No sign-in required.";
- for(const [platform,[title,sub]] of Object.entries(choices)){
-  const file=files.find(f=>f.platform===platform);
-  if(!file)continue;
-  const btn=document.createElement("button");
-  btn.dataset.platform=platform;
-  btn.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#9ce6cf" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[platform.split("-")[0]]+'"/></svg><span>'+title+'<small></small></span>';
-  btn.querySelector("small").textContent=sub+" · v"+file.version;
-  btn.onclick=()=>choose(file);
-  el("options").append(btn);
+ el("info").hidden=true;
+ const select=el("options");
+ for(const f of files){
+   const [name,detail]=choices[f.platform];
+   select.add(new Option(name+" · "+detail,f.platform));
  }
+ select.hidden=files.length===1;
+ el("device").hidden=!select.hidden;
+ select.onchange=()=>choose(files.find(f=>f.platform===select.value));
  const preferred=/Android/i.test(navigator.userAgent)?"android":/Windows/i.test(navigator.userAgent)?"windows-x64":"mac-arm64";
  choose(files.find(f=>f.platform===preferred)||files[0]);
  el("picker").hidden=false;
 }
-function busy(value){working=value;if(value){clearTimeout(timer);sequence++}else if(!el("picker").hidden)void sync();for(const btn of document.querySelectorAll("button"))btn.disabled=value}
+function busy(value){
+ working=value;
+ if(value){clearTimeout(timer);sequence++}
+ else if(!el("picker").hidden)void sync();
+ for(const btn of document.querySelectorAll("button,select"))btn.disabled=value;
+}
 el("download").onclick=async()=>{
+ if(working||stage!=="approved")return;
  busy(true);say("Preparing your download…");
  try{
   const {offer,urls}=await request("installer",selected);
@@ -180,21 +261,31 @@ el("download").onclick=async()=>{
   a.download="Bearings-"+offer.version+(apk?".":"-")+choices[selected.platform][2];
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),120000);
-  say("Installer verified. Open it from Downloads, then return to connect.");
+  intent="connect";
+  showNextAction();
+  el("guidance").textContent="Open the installer from Downloads. Once installed, return here and select Open Bearings.";
+  say("Installer verified.");
  }catch(e){unavailable(e)}finally{progress.hidden=true;busy(false)}
 };
-el("connect").onclick=async()=>{
- busy(true);say("Preparing a one-time connection…");
+async function openApp(){
+ if(working||stage!=="approved")return;
+ intent="connect";
+ showNextAction();
+ autoOpen=false;
+ busy(true);say("Opening Bearings…");
  try{
   const {code}=await request("ticket",selected);
   if(!/^BT-[\w-]{32}$/.test(code))throw Error();
-  say("Confirm in Bearings. If nothing opens, launch the installed app once and try again in your regular browser.");
+  if(document.hidden){say("Open Bearings to finish connecting.");return}
+  say("If nothing opened, launch Bearings once and try again.");
   const retry=el("retry");
   retry.href="bearings-private://connect/"+code;
   retry.hidden=false;
-  setTimeout(()=>{if(retry.href.endsWith(code))retry.hidden=true},290000);
+  el("connect").hidden=true;
+  retryTimer=setTimeout(()=>{clearTicket();if(stage==="approved")el("connect").hidden=false},290000);
   location.href=retry.href;
  }catch(e){unavailable(e)}finally{busy(false)}
-};
+}
+el("connect").onclick=openApp;
 start().catch(unavailable);
 </script></body></html>
