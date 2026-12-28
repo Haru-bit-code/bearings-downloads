@@ -385,7 +385,7 @@ strong,
 a,
 button,
 .invite,
-.card span {
+.card .download {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -501,7 +501,7 @@ code {
   font-variant-numeric: slashed-zero;
 }
 button,
-.card span {
+.card .download {
   background: var(--primary);
   color: var(--on-primary);
   font: 680 15px DM, system-ui;
@@ -551,10 +551,15 @@ a {
 }
 .card p {
   font-size: 14px;
-  margin: 5px 0 22px;
+  margin: 5px 0 0;
 }
-.card span {
-  margin-top: auto;
+.card .version {
+  margin: auto 0 22px;
+}
+.caption i {
+  font-style: normal;
+}
+.card .download {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
@@ -562,7 +567,7 @@ a {
 .card:focus-visible {
   border-color: var(--accent);
 }
-.card:is(:hover, :focus-visible) span {
+.card:is(:hover, :focus-visible) .download {
   color: var(--on-primary);
   background: var(--primary);
   box-shadow: 0 7px 17px -10px var(--primary);
@@ -613,7 +618,7 @@ footer {
 }
 @media (prefers-reduced-motion: no-preference) {
   .card,
-  .card span,
+  .card .download,
   button {
     transition:
       background .2s,
@@ -703,7 +708,15 @@ footer {
   }
   .card p {
     font-size: 13px;
-    margin: 5px 0 14px;
+  }
+  .card .version {
+    margin-bottom: 14px;
+  }
+  .caption {
+    display: block;
+  }
+  .caption i {
+    display: none;
   }
   .card h3 {
     margin-top: 14px;
@@ -711,7 +724,7 @@ footer {
   .card small {
     font-size: 11px;
   }
-  .card span {
+  .card .download {
     font-size: 14px;
     padding: 0 6px;
   }
@@ -743,5 +756,77 @@ footer {
   }
   .invite code {
     font-size: 13px;
+  }
+}
+.card:target {
+  border-color: var(--primary);
+  scroll-margin-top: 24px;
+}
+#updates {
+  margin-top: 40px;
+}
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-block: 1px solid var(--edge);
+  padding: 24px 0;
+}
+.highlights h3 {
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -.02em;
+}
+.highlights svg {
+  color: var(--accent);
+  flex: none;
+}
+.highlights p,
+.upgrade {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.highlights p {
+  margin-top: 7px;
+  text-wrap: pretty;
+}
+.upgrade {
+  max-width: none;
+  margin-top: 18px;
+}
+.upgrade b {
+  font-weight: 650;
+  color: var(--primary);
+}
+.heading a,
+footer a {
+  min-height: 44px;
+}
+.heading a:hover,
+footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heading,
+footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 820px) {
+  .highlights {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px 0;
+  }
+  .highlights p {
+    margin: 4px 0 0 30px;
+  }
+  .highlights p,
+  .upgrade {
+    font-size: 14px;
+  }
+  #updates {
+    margin-top: 26px;
   }
 }
